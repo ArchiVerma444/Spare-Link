@@ -2,8 +2,8 @@
    Supabase dashboard → Project Settings → Data API: paste URL + anon key below.
    Contact details below are the real ones shown on every page. */
 window.LINK_CONFIG = {
-  SUPABASE_URL: 'https://YOUR_PROJECT.supabase.co',
-  SUPABASE_ANON_KEY: 'YOUR_SUPABASE_ANON_KEY',
+  SUPABASE_URL: 'https://asefgpskmdnjjioitgwu.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_02ebDaVqN3ZsZr5SKfRXLQ_EQdN61UB',
 
   CONTACT: {
     email: 'archiverma.tag@gmail.com',
@@ -15,7 +15,7 @@ window.LINK_CONFIG = {
   // Free MapTiler key → cloud.maptiler.com → Account → API Keys.
   // Client-side keys are normal for maps: restrict the key to your domain in
   // the MapTiler dashboard. Leave the placeholder to use keyless fallback maps.
-  MAPTILER_KEY: 'YOUR_MAPTILER_KEY',
+  MAPTILER_KEY: 'KNWVMa6zXtHMm14vHCXl',
 
   // Real GitHub profiles, shown in the footer contact section on every page.
   SOCIAL: {
