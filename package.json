@@ -1,0 +1,16 @@
+{
+  "name": "link",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Link — spare-part rescue. Static frontend + Vercel serverless API + Supabase Postgres.",
+  "scripts": {
+    "dev": "vercel dev",
+    "hash-password": "node scripts/hash-password.cjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.47.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

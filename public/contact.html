@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact — Link</title>
+<meta name="description" content="Contact Link about finding a part, listing your workshop, or a problem with a listing. Messages go straight to our inbox database.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b191b'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%235eff88'/%3E%3C/svg%3E">
+</head>
+<body data-page="contact">
+
+<div class="page-loader" id="pageLoader" role="status" aria-label="Loading">
+  <div class="loader-mark"></div>
+  <div class="loader-logo">link<span class="dot">.</span></div>
+  <div class="loader-bar"><i id="loaderFill"></i></div>
+  <div class="loader-pct" id="loaderPct">000%</div>
+</div>
+
+<div id="site-header"></div>
+
+<main>
+
+  <section class="hero hero-page">
+    <div class="container">
+      <span class="eyebrow">Contact</span>
+      <h1 class="h-1">Talk to a human.</h1>
+      <p class="lead">Stuck on a part, curious about listing your workshop, or spotted a problem? Write to us — your message is stored and answered.</p>
+    </div>
+  </section>
+
+  <section class="section deep tight">
+    <div class="container">
+      <div class="split">
+        <div>
+          <span class="eyebrow">Details</span>
+          <h2 class="h-2">Reach us</h2>
+          <div class="card-grid two" style="grid-template-columns:1fr;margin-top:30px">
+            <div class="card">
+              <span class="card-num">Based in</span>
+              <p id="contactAddress"></p>
+            </div>
+            <div class="card">
+              <span class="card-num">Write</span>
+              <p><a class="accent" id="contactEmail" href="#"></a><br>General questions, feedback, part requests and workshop listings.</p>
+            </div>
+            <div class="card">
+              <span class="card-num">Code</span>
+              <p><a class="accent" href="https://github.com/archivermatag-tech" target="_blank" rel="noopener">github.com/archivermatag-tech</a><br>
+              <a class="accent" href="https://github.com/Archi114" target="_blank" rel="noopener">github.com/Archi114</a></p>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <form class="form" id="contactForm">
+            <div class="form-row">
+              <div class="field">
+                <label for="c-name">Your name</label>
+                <input id="c-name" type="text" placeholder="Full name" required>
+              </div>
+              <div class="field">
+                <label for="c-email">Email</label>
+                <input id="c-email" type="email" placeholder="you@example.com" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="c-topic">Topic</label>
+              <select id="c-topic">
+                <option>Help finding a part</option>
+                <option>Listing my workshop</option>
+                <option>A problem with a listing</option>
+                <option>Feedback</option>
+                <option>Something else</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="c-msg">Message</label>
+              <textarea id="c-msg" placeholder="Tell us what’s going on. If it’s about a part, include the vehicle and part name." required></textarea>
+            </div>
+            <div><button class="btn btn-primary" type="submit" id="sendBtn">Send message</button></div>
+            <p class="form-note">Stored in the Link database and visible to the site owner in the private console.</p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Map</span>
+        <h2 class="h-2">Find us here.</h2>
+      </div>
+      <div class="map-box large" id="contact-map"></div>
+    </div>
+  </section>
+
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/layout.js"></script>
+<script>
+(function(){
+  var c=Link.cfg.CONTACT;
+  document.getElementById('contactAddress').innerHTML=c.addressLines.map(Link.esc).join('<br>');
+  var email=document.getElementById('contactEmail');
+  email.textContent=c.email;email.href='mailto:'+c.email;
+
+  var map=Link.createMap(document.getElementById('contact-map'),{zoom:15,interactive:true});
+  if(map){
+    map.addMarker(c.mapCenter,'<strong>'+Link.esc(c.mapLabel)+'</strong><br>'+c.addressLines.map(Link.esc).join('<br>'),{open:true});
+  }
+
+  document.getElementById('contactForm').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var btn=document.getElementById('sendBtn');
+    btn.disabled=true;
+    try{
+      await Link.api('/api/contact',{method:'POST',body:{
+        name:document.getElementById('c-name').value,
+        email:document.getElementById('c-email').value,
+        topic:document.getElementById('c-topic').value,
+        message:document.getElementById('c-msg').value,
+      }});
+      this.reset();
+      Link.toast('Message sent. We’ll get back to you.');
+    }catch(err){
+      Link.toast(err.message,true);
+    }finally{
+      btn.disabled=false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>List a part — Link</title>
+<meta name="description" content="Publish a real spare-part listing. Snap a photo to identify the part automatically, or dictate the details by voice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b191b'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%235eff88'/%3E%3C/svg%3E">
+</head>
+<body data-page="list-a-part">
+
+<div class="page-loader" id="pageLoader" role="status" aria-label="Loading">
+  <div class="loader-mark"></div>
+  <div class="loader-logo">link<span class="dot">.</span></div>
+  <div class="loader-bar"><i id="loaderFill"></i></div>
+  <div class="loader-pct" id="loaderPct">000%</div>
+</div>
+
+<div id="site-header"></div>
+
+<main>
+
+  <section class="hero hero-page">
+    <div class="container">
+      <span class="eyebrow">List a part</span>
+      <h1 class="h-1">That box in your store room is someone’s rescue.</h1>
+      <p class="lead">Snap a photo and the part details fill themselves in, or type everything yourself. Your listing goes straight into the live database.</p>
+    </div>
+  </section>
+
+  <section class="section deep tight">
+    <div class="container">
+      <div class="split">
+        <div>
+          <span class="eyebrow">The listing</span>
+          <h2 class="h-2">Tell us what’s on your shelf.</h2>
+          <p class="body-text" style="margin-top:18px">Be honest about condition — buyers inspect before paying. A clear photo and a fair price sell fastest.</p>
+          <ul style="display:grid;gap:14px;margin-top:28px" class="body-text">
+            <li>— Free to list, no commission</li>
+            <li>— Photo identification fills in part details</li>
+            <li>— Voice input for greasy hands</li>
+            <li>— Reserved parts are marked automatically</li>
+          </ul>
+          <div class="photo-preview" id="photoPreview" style="max-width:340px"><img id="photoImg" alt="Your part photo"></div>
+          <div class="analysis-box" id="analysisBox"></div>
+        </div>
+
+        <div class="panel" id="formPanel" style="display:none">
+          <form class="form" id="listForm">
+            <div class="media-controls" style="margin-bottom:6px">
+              <label class="media-btn" for="photoInput" style="cursor:pointer">Identify by photo</label>
+              <input id="photoInput" type="file" accept="image/*" capture="environment" hidden>
+              <button class="media-btn" id="voiceBtn" type="button">Dictate part name</button>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="l-part">Part name</label>
+                <input id="l-part" type="text" placeholder="e.g. front brake lever" required>
+              </div>
+              <div class="field">
+                <label for="l-vehicle">Fits vehicle</label>
+                <input id="l-vehicle" type="text" placeholder="e.g. Hero Splendor 2008–2014" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="l-condition">Condition</label>
+                <select id="l-condition"><option>New</option><option selected>Used</option><option>Refurbished</option></select>
+              </div>
+              <div class="field">
+                <label for="l-price">Asking price (₹)</label>
+                <input id="l-price" type="number" min="0" step="1" placeholder="e.g. 450" required>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="l-area">Pickup area</label>
+                <select id="l-area"></select>
+              </div>
+              <div class="field">
+                <label for="l-contact">Phone or email for buyers</label>
+                <input id="l-contact" type="text" placeholder="So buyers can reach you" required>
+              </div>
+            </div>
+            <div class="field">
+              <label for="l-notes">Notes (optional)</label>
+              <textarea id="l-notes" placeholder="Visible wear, markings, reason for selling…"></textarea>
+            </div>
+            <div><button class="btn btn-primary" type="submit" id="publishBtn">Publish listing</button></div>
+            <p class="form-note">Published under <span id="whoami"></span>. Goes live immediately.</p>
+          </form>
+        </div>
+
+        <div class="panel" id="authPanel" style="display:none;text-align:center">
+          <h3 class="h-3">Sign in to publish</h3>
+          <p class="body-text" style="margin:14px 0 24px">Listings belong to your account so only you can edit or remove them.</p>
+          <a class="btn btn-primary" href="signin.html">Sign in with Google</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Your listings</span>
+        <h2 class="h-2">What you have on Link.</h2>
+        <p class="lead">Loaded from your account. Remove a listing when the part sells.</p>
+      </div>
+      <div class="results" id="myListings"><div class="empty-state">Checking your account…</div></div>
+    </div>
+  </section>
+
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/media.js"></script>
+<script>
+(function(){
+  document.getElementById('l-area').innerHTML=Link.areaOptions();
+  var session=null;
+
+  function money(v){return '₹'+Number(v).toLocaleString('en-IN');}
+
+  function renderMine(parts){
+    var box=document.getElementById('myListings');
+    if(!parts.length){
+      box.innerHTML='<div class="empty-state">You haven’t listed anything yet. Your first listing takes two minutes.</div>';
+      return;
+    }
+    box.innerHTML=parts.map(function(p){
+      return '<div class="result"><div><h3>'+Link.esc(p.part_name)+'</h3>'
+        +'<div class="meta">'+Link.esc(p.vehicle)+' · '+Link.esc(p.condition)+' · '+Link.esc(p.area)+'</div></div>'
+        +'<div class="right"><span class="status-pill'+(p.status==='reserved'?' reserved':'')+'">'+Link.esc(p.status)+'</span>'
+        +'<div class="distance">'+money(p.price)+'</div>'
+        +'<div class="reserve"><button class="btn btn-ghost btn-small" data-del="'+p.id+'">Remove</button></div></div></div>';
+    }).join('');
+  }
+
+  function loadMine(){
+    if(!session)return;
+    Link.api('/api/parts?mine=1',{auth:true}).then(function(d){renderMine(d.parts);})
+      .catch(function(err){document.getElementById('myListings').innerHTML='<div class="empty-state">'+Link.esc(err.message)+'</div>';});
+  }
+
+  async function boot(){
+    if(!LinkAuth.configured){
+      document.getElementById('authPanel').style.display='block';
+      document.getElementById('myListings').innerHTML='<div class="empty-state">Accounts are temporarily unavailable. Please try again later.</div>';
+      return;
+    }
+    session=await LinkAuth.getSession();
+    if(session){
+      document.getElementById('formPanel').style.display='block';
+      document.getElementById('whoami').textContent=session.user.email||'your account';
+      loadMine();
+    }else{
+      document.getElementById('authPanel').style.display='block';
+      document.getElementById('myListings').innerHTML='<div class="empty-state">Sign in to see and manage your listings.</div>';
+    }
+    LinkAuth.client.auth.onAuthStateChange(function(_e,s){
+      session=s;
+      document.getElementById('formPanel').style.display=s?'block':'none';
+      document.getElementById('authPanel').style.display=s?'none':'block';
+      if(s){document.getElementById('whoami').textContent=s.user.email||'your account';loadMine();}
+    });
+  }
+  boot();
+
+  document.getElementById('listForm').addEventListener('submit',async function(e){
+    e.preventDefault();
+    var btn=document.getElementById('publishBtn');
+    btn.disabled=true;
+    try{
+      await Link.api('/api/parts',{method:'POST',auth:true,body:{
+        part_name:document.getElementById('l-part').value,
+        vehicle:document.getElementById('l-vehicle').value,
+        condition:document.getElementById('l-condition').value,
+        price:document.getElementById('l-price').value,
+        area:document.getElementById('l-area').value,
+        contact:document.getElementById('l-contact').value,
+        notes:document.getElementById('l-notes').value,
+      }});
+      this.reset();
+      Link.toast('Published. Your part is live for everyone searching nearby.');
+      loadMine();
+    }catch(err){
+      Link.toast(err.message,true);
+    }finally{
+      btn.disabled=false;
+    }
+  });
+
+  document.getElementById('myListings').addEventListener('click',async function(e){
+    var btn=e.target.closest('[data-del]');
+    if(!btn)return;
+    btn.disabled=true;
+    try{
+      await Link.api('/api/parts/'+btn.getAttribute('data-del'),{method:'DELETE',auth:true});
+      Link.toast('Listing removed.');
+      loadMine();
+    }catch(err){
+      btn.disabled=false;
+      Link.toast(err.message,true);
+    }
+  });
+
+  /* Photo → real analysis → fills the form */
+  document.getElementById('photoInput').addEventListener('change',async function(){
+    var file=this.files[0];
+    if(!file)return;
+    var box=document.getElementById('analysisBox');
+    try{
+      var dataUrl=await LinkMedia.resizeImage(file);
+      document.getElementById('photoImg').src=dataUrl;
+      document.getElementById('photoPreview').classList.add('show');
+      box.classList.add('show');
+      box.textContent='Identifying the part…';
+      var a=await LinkMedia.analyzeImage(dataUrl);
+      if(!a.part_name){
+        box.textContent=a.description||'Could not identify a part. Fill the form manually or try a sharper photo.';
+        return;
+      }
+      document.getElementById('l-part').value=a.part_name;
+      if(a.vehicle)document.getElementById('l-vehicle').value=a.vehicle;
+      if(a.condition)document.getElementById('l-condition').value=a.condition;
+      if(a.description)document.getElementById('l-notes').value=a.description;
+      box.innerHTML='<span class="accent">Identified: '+Link.esc(a.part_name)+'</span>'
+        +'Details filled in — check them, set your price and publish.';
+    }catch(err){
+      box.classList.add('show');
+      box.textContent=err.message;
+    }finally{
+      this.value='';
+    }
+  });
+
+  /* Voice → real transcription → part name field */
+  var recorder=null;
+  document.getElementById('voiceBtn').addEventListener('click',async function(){
+    var btn=this;
+    if(recorder){
+      try{
+        btn.disabled=true;
+        btn.textContent='Transcribing…';
+        var audio=await recorder.stop();
+        recorder=null;
+        var text=await LinkMedia.transcribe(audio);
+        if(text)document.getElementById('l-part').value=text;
+        else Link.toast('Could not hear anything — try again.',true);
+      }catch(err){
+        Link.toast(err.message,true);
+        recorder=null;
+      }finally{
+        btn.disabled=false;
+        btn.textContent='Dictate part name';
+        btn.classList.remove('recording');
+      }
+      return;
+    }
+    try{
+      recorder=new LinkMedia.VoiceRecorder();
+      await recorder.start();
+      btn.textContent='Stop';
+      btn.classList.add('recording');
+    }catch(err){
+      recorder=null;
+      Link.toast('Microphone unavailable: '+err.message,true);
+    }
+  });
+})();
+</script>
+</body>
+</html>

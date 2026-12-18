@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How it works — Link</title>
+<meta name="description" content="Ask, match, collect. How finding, reserving and listing spare parts works on Link — including photo and voice search.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b191b'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%235eff88'/%3E%3C/svg%3E">
+</head>
+<body data-page="how-it-works">
+
+<div class="page-loader" id="pageLoader" role="status" aria-label="Loading">
+  <div class="loader-mark"></div>
+  <div class="loader-logo">link<span class="dot">.</span></div>
+  <div class="loader-bar"><i id="loaderFill"></i></div>
+  <div class="loader-pct" id="loaderPct">000%</div>
+</div>
+
+<div id="site-header"></div>
+
+<main>
+
+  <section class="hero hero-page">
+    <div class="container">
+      <span class="eyebrow">How it works</span>
+      <h1 class="h-1">Three steps between you and the part.</h1>
+      <p class="lead">Link is a noticeboard for spare parts, with a map, photo identification and voice input. No auctions, no middlemen, no commission.</p>
+    </div>
+  </section>
+
+  <section class="section deep">
+    <div class="container">
+      <div class="card-grid">
+        <div class="card">
+          <span class="card-num">01 / Ask</span>
+          <h3 class="h-3">Describe the part</h3>
+          <p>Go to Find a part and type the name, upload a photo of the old part, or tap Voice and say it. Photo identification suggests the part name and likely vehicle; you confirm before searching.</p>
+          <ul>
+            <li>Text, photo and voice input</li>
+            <li>Browsing needs no account</li>
+            <li>Sign in to reserve and list</li>
+          </ul>
+          <a class="card-link" href="find-a-part.html">Find a part →</a>
+        </div>
+        <div class="card">
+          <span class="card-num">02 / Match</span>
+          <h3 class="h-3">Compare real listings</h3>
+          <p>Results come from the live database: condition, price, area, notes and the seller’s contact. Filter by area or condition, and check the map to see where the results sit.</p>
+          <ul>
+            <li>New, used and refurbished choices</li>
+            <li>Prices set openly by the seller</li>
+            <li>Empty results shown honestly</li>
+          </ul>
+          <a class="card-link" href="find-a-part.html">See listings →</a>
+        </div>
+        <div class="card">
+          <span class="card-num">03 / Collect</span>
+          <h3 class="h-3">Reserve and pick up</h3>
+          <p>Tap Reserve and the listing is marked as reserved so nobody else can grab it. Contact the seller, inspect the part at pickup, and pay them directly.</p>
+          <ul>
+            <li>One active reservation per part</li>
+            <li>Cancel anytime from your account</li>
+            <li>Payment stays between you and the seller</li>
+          </ul>
+          <a class="card-link" href="signin.html">Create an account →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="split">
+        <div class="sticky-label">
+          <span class="eyebrow">For listers</span>
+          <h2 class="h-2">If you have parts</h2>
+          <p class="body-text" style="margin-top:18px">Individuals and shops list the same way. Snap a photo to identify the part automatically, set your price, and the listing is live immediately.</p>
+          <div class="hero-actions"><a class="btn btn-primary" href="list-a-part.html">List a part</a></div>
+        </div>
+        <div class="card-grid two" style="grid-template-columns:1fr">
+          <div class="card">
+            <h3 class="h-3">Describe condition honestly</h3>
+            <p>“Used, working, minor scratches” sells better than “like new” that isn’t. Buyers inspect before paying, so honesty saves everyone a trip.</p>
+          </div>
+          <div class="card">
+            <h3 class="h-3">Keep your shelf updated</h3>
+            <p>Reserved parts are marked automatically. Remove a listing once it sells — accurate stock means buyers trust your shelf.</p>
+          </div>
+          <div class="card">
+            <h3 class="h-3">Only you control your listings</h3>
+            <p>Listings belong to your Google account. Nobody else can edit or remove them.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section deep">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Questions</span>
+        <h2 class="h-2">Asked often</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Is Link really free?</summary>
+          <p>Yes. Searching, listing and reserving are free. We don’t take a cut of sales, because we never handle the money — you pay the seller directly.</p>
+        </details>
+        <details>
+          <summary>How does photo search work?</summary>
+          <p>Your photo is resized in the browser, then analysed by a vision model on the server. It returns a part name, likely vehicle and visible condition, which you confirm before the search runs. The model can be wrong — always check its suggestion.</p>
+        </details>
+        <details>
+          <summary>How does voice input work?</summary>
+          <p>Tap Voice, speak, tap Stop. Your recording is transcribed on the server and the text goes into the search or part-name field. Microphone access needs HTTPS (or localhost) and your permission.</p>
+        </details>
+        <details>
+          <summary>Do I need an account?</summary>
+          <p>Not to browse or search. You need to sign in with Google to reserve parts, publish listings and manage your reservations.</p>
+        </details>
+        <details>
+          <summary>Who sells the parts?</summary>
+          <p>Local spare-part shops, workshops and individuals. Every listing shows the seller’s contact and pickup area, so you always know who you’re dealing with.</p>
+        </details>
+        <details>
+          <summary>What if a part is defective?</summary>
+          <p>Inspect before you pay — that’s the rule of the platform. If a problem appears after purchase, resolve it with the seller directly. Report persistent problems through the contact page and the site owner will review the seller.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="big-cta deepest">
+    <div class="container">
+      <h2 class="h-1">Ready when you are.</h2>
+      <p class="lead">Ask for the part, or rescue someone else’s machine with yours.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="find-a-part.html">Find a part</a>
+        <a class="btn btn-ghost" href="list-a-part.html">List a part</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/layout.js"></script>
+</body>
+</html>

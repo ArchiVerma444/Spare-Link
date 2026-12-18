@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terms of service — Link</title>
+<meta name="description" content="The rules of Link: honest listings, direct dealing between buyer and seller, and respect on both sides.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b191b'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%235eff88'/%3E%3C/svg%3E">
+</head>
+<body data-page="terms">
+
+<div class="page-loader" id="pageLoader" role="status" aria-label="Loading">
+  <div class="loader-mark"></div>
+  <div class="loader-logo">link<span class="dot">.</span></div>
+  <div class="loader-bar"><i id="loaderFill"></i></div>
+  <div class="loader-pct" id="loaderPct">000%</div>
+</div>
+
+<div id="site-header"></div>
+
+<main>
+  <section class="section">
+    <div class="container">
+      <div class="legal">
+        <span class="eyebrow">Legal</span>
+        <h1 class="h-1">Terms of service</h1>
+        <p class="body-text" style="margin-top:18px">Last updated: December 2026. By using Link you agree to these terms.</p>
+
+        <h2>What Link is</h2>
+        <p>Link is a noticeboard that connects people who have spare parts with people who need them. We are not a seller, a courier or a payment service. The sale always happens directly between buyer and seller.</p>
+
+        <h2>Listings</h2>
+        <p>Sellers must describe parts honestly, including condition and defects, and may only list parts they legally own. Stolen goods, counterfeit parts and items that are unsafe to use are not allowed and will be removed.</p>
+
+        <h2>Reservations</h2>
+        <p>A reservation marks the listing as reserved so other buyers cannot reserve it at the same time. It is free and is not a purchase. Buyers should collect or cancel promptly; sellers should honour active reservations.</p>
+
+        <h2>Photo and voice identification</h2>
+        <p>Automated identification can be wrong. Always verify the suggested part name, vehicle and condition before relying on it or publishing a listing. You are responsible for the final description.</p>
+
+        <h2>Payment and disputes</h2>
+        <p>Payment is settled directly between buyer and seller, in whatever form both accept. Link takes no commission and cannot process refunds. Inspect parts before paying. Disputes should be resolved between the two parties; we can help mediate if you contact us.</p>
+
+        <h2>Acceptable use</h2>
+        <p>Don’t spam, scrape, harass other users or post misleading information. Accounts that repeatedly break these rules may be suspended.</p>
+
+        <h2>Liability</h2>
+        <p>Link is provided “as is”. We work to keep listings accurate but can’t guarantee the quality, safety or fit of any part. The final check is always yours before you pay.</p>
+
+        <h2>Open source</h2>
+        <p>The Link website source code is released under the MIT License. These terms govern use of the service, not the code.</p>
+
+        <h2>Contact</h2>
+        <p>Questions about these terms: use the <a class="accent" href="contact.html">contact page</a>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/layout.js"></script>
+</body>
+</html>

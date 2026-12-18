@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find a part — Link</title>
+<meta name="description" content="Search real local spare-part listings by text, photo or voice. Filter by area and condition, reserve and pick up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b191b'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%235eff88'/%3E%3C/svg%3E">
+</head>
+<body data-page="find-a-part">
+
+<div class="page-loader" id="pageLoader" role="status" aria-label="Loading">
+  <div class="loader-mark"></div>
+  <div class="loader-logo">link<span class="dot">.</span></div>
+  <div class="loader-bar"><i id="loaderFill"></i></div>
+  <div class="loader-pct" id="loaderPct">000%</div>
+</div>
+
+<div id="site-header"></div>
+
+<main>
+
+  <section class="hero hero-page">
+    <div class="container">
+      <span class="eyebrow">Find a part</span>
+      <h1 class="h-1">Type it, photograph it, or say it.</h1>
+      <p class="lead">Every result below is a real listing from the database. If nothing is listed yet, you’ll see an honest empty shelf — not made-up stock.</p>
+    </div>
+  </section>
+
+  <section class="section deep tight">
+    <div class="container">
+      <div class="panel">
+        <form class="form" id="findForm">
+          <div class="field">
+            <label for="q">Part name, vehicle or keyword</label>
+            <div class="with-button">
+              <input id="q" type="text" placeholder="e.g. carburettor, clutch cable, Activa">
+              <button class="media-btn" id="voiceBtn" type="button" title="Dictate the part name">Voice</button>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="area">Area</label>
+              <select id="area"><option value="">All areas</option></select>
+            </div>
+            <div class="field">
+              <label for="condition">Condition</label>
+              <select id="condition">
+                <option value="">Any condition</option>
+                <option>New</option><option>Used</option><option>Refurbished</option>
+              </select>
+            </div>
+          </div>
+          <div class="media-controls">
+            <button class="btn btn-primary" type="submit" id="searchBtn">Search listings</button>
+            <label class="media-btn" for="photoInput" style="cursor:pointer">Find by photo</label>
+            <input id="photoInput" type="file" accept="image/*" capture="environment" hidden>
+            <span class="form-note" id="mediaNote">Photo identifies the part and searches for it. Voice types for you.</span>
+          </div>
+          <div class="photo-preview" id="photoPreview"><img id="photoImg" alt="Your uploaded part"></div>
+          <div class="analysis-box" id="analysisBox"></div>
+        </form>
+      </div>
+
+      <div class="results" id="results"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Map</span>
+        <h2 class="h-2">Where the current results are.</h2>
+        <p class="lead">Dots follow the listings above, grouped by area. The exact pickup address comes from the seller.</p>
+      </div>
+      <div class="map-box large" id="parts-map"></div>
+    </div>
+  </section>
+
+  <section class="big-cta deepest">
+    <div class="container">
+      <h2 class="h-1">Have this part on a shelf?</h2>
+      <p class="lead">Someone is searching for it. List it and they’ll find you.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="list-a-part.html">List a part</a>
+        <a class="btn btn-ghost" href="how-it-works.html">How it works</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="site-footer"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/media.js"></script>
+<script>
+(function(){
+  var q=document.getElementById('q');
+  var area=document.getElementById('area');
+  var condition=document.getElementById('condition');
+  var results=document.getElementById('results');
+  var note=document.getElementById('mediaNote');
+  var map=Link.createMap(document.getElementById('parts-map'),{zoom:12,interactive:true});
+
+  area.innerHTML='<option value="">All areas</option>'+Link.areaOptions();
+
+  function money(v){return '₹'+Number(v).toLocaleString('en-IN');}
+
+  function render(parts){
+    if(!parts.length){
+      results.innerHTML='<div class="empty-state">No parts match this search yet.<br>The shelf is honestly empty — new listings appear here the moment they’re published.<br><a class="btn btn-ghost btn-small" href="list-a-part.html">List this part</a></div>';
+      return;
+    }
+    results.innerHTML=parts.map(function(p){
+      return '<div class="result"><div>'
+        +'<h3>'+Link.esc(p.part_name)+'</h3>'
+        +'<div class="meta">'+Link.esc(p.vehicle)+' · '+Link.esc(p.condition)+' · '+Link.esc(p.area)+'</div>'
+        +(p.notes?'<div class="meta">'+Link.esc(p.notes)+'</div>':'')
+        +'<div class="meta">Contact: '+Link.esc(p.contact)+'</div></div>'
+        +'<div class="right"><div class="stock">'+money(p.price)+'</div>'
+        +'<div class="reserve"><button class="btn btn-ghost btn-small" data-reserve="'+p.id+'">Reserve</button></div></div></div>';
+    }).join('');
+  }
+
+  function renderMap(parts){
+    if(!map)return;
+    map.clearMarkers();
+    var byArea={};
+    parts.forEach(function(p){byArea[p.area]=(byArea[p.area]||0)+1;});
+    Object.keys(byArea).forEach(function(name){
+      var coords=Link.cfg.AREA_COORDS[name];
+      if(!coords)return;
+      map.addMarker(coords,'<strong>'+Link.esc(name)+'</strong><br>'+byArea[name]+' part(s) in the current results');
+    });
+  }
+
+  function search(){
+    var params=new URLSearchParams();
+    if(q.value.trim())params.set('q',q.value.trim());
+    if(area.value)params.set('area',area.value);
+    if(condition.value)params.set('condition',condition.value);
+    results.innerHTML='<div class="empty-state">Searching the database…</div>';
+    Link.api('/api/parts?'+params.toString()).then(function(data){
+      render(data.parts);
+      renderMap(data.parts);
+    }).catch(function(err){
+      results.innerHTML='<div class="empty-state">'+Link.esc(err.message)+'</div>';
+    });
+  }
+
+  document.getElementById('findForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    search();
+  });
+
+  results.addEventListener('click',async function(e){
+    var btn=e.target.closest('[data-reserve]');
+    if(!btn)return;
+    btn.disabled=true;
+    try{
+      await Link.api('/api/reservations',{method:'POST',auth:true,body:{part_id:btn.getAttribute('data-reserve')}});
+      btn.textContent='Reserved';
+      Link.toast('Reserved. Contact the seller to arrange pickup — details are on the listing.');
+      var session=await LinkAuth.getSession();
+      if(session)btn.textContent='Reserved';
+    }catch(err){
+      btn.disabled=false;
+      if(err.status===401){
+        Link.toast('Sign in with Google to reserve a part.',true);
+        setTimeout(function(){window.location.href='signin.html';},1200);
+      }else{
+        Link.toast(err.message,true);
+      }
+    }
+  });
+
+  /* Photo → real analysis → autofill + search */
+  document.getElementById('photoInput').addEventListener('change',async function(){
+    var file=this.files[0];
+    if(!file)return;
+    var box=document.getElementById('analysisBox');
+    try{
+      note.textContent='Reading the photo…';
+      var dataUrl=await LinkMedia.resizeImage(file);
+      document.getElementById('photoImg').src=dataUrl;
+      document.getElementById('photoPreview').classList.add('show');
+      box.classList.add('show');
+      box.textContent='Identifying the part…';
+      var a=await LinkMedia.analyzeImage(dataUrl);
+      if(!a.part_name){
+        box.textContent=a.description||'Could not identify a part in this photo. Try a closer, sharper shot.';
+        note.textContent='No part identified.';
+        return;
+      }
+      q.value=a.part_name;
+      box.innerHTML='<span class="accent">'+Link.esc(a.part_name)+'</span>'
+        +(a.vehicle?'Likely fit: '+Link.esc(a.vehicle)+'<br>':'')
+        +(a.description?Link.esc(a.description):'')
+        +(a.search_terms.length?'<div class="chip-row">'+a.search_terms.map(function(t){
+          return '<button type="button" class="chip" data-term="'+Link.esc(t)+'">'+Link.esc(t)+'</button>';}).join('')+'</div>':'');
+      note.textContent='Identified. Searching for “'+a.part_name+'”…';
+      search();
+    }catch(err){
+      box.classList.add('show');
+      box.textContent=err.message;
+      note.textContent='Photo analysis failed.';
+    }finally{
+      this.value='';
+    }
+  });
+
+  document.getElementById('analysisBox').addEventListener('click',function(e){
+    var chip=e.target.closest('[data-term]');
+    if(!chip)return;
+    q.value=chip.getAttribute('data-term');
+    search();
+  });
+
+  /* Voice → real transcription → search */
+  var recorder=null;
+  document.getElementById('voiceBtn').addEventListener('click',async function(){
+    var btn=this;
+    if(recorder){
+      try{
+        btn.disabled=true;
+        btn.textContent='Transcribing…';
+        var audio=await recorder.stop();
+        recorder=null;
+        var text=await LinkMedia.transcribe(audio);
+        if(text){q.value=text;search();}
+        else Link.toast('Could not hear anything — try again.',true);
+      }catch(err){
+        Link.toast(err.message,true);
+        recorder=null;
+      }finally{
+        btn.disabled=false;
+        btn.textContent='Voice';
+        btn.classList.remove('recording');
+      }
+      return;
+    }
+    try{
+      recorder=new LinkMedia.VoiceRecorder();
+      await recorder.start();
+      btn.textContent='Stop';
+      btn.classList.add('recording');
+      note.textContent='Listening… say the part and vehicle, then tap Stop.';
+    }catch(err){
+      recorder=null;
+      Link.toast('Microphone unavailable: '+err.message,true);
+    }
+  });
+
+  search();
+})();
+</script>
+</body>
+</html>
