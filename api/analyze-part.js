@@ -34,7 +34,7 @@ module.exports = async (req, res) => {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: process.env.GROQ_VISION_MODEL || 'meta-llama/llama-4-scout-17b-16e-instruct',
+        model: process.env.GROQ_VISION_MODEL || 'qwen/qwen3.8-27b',
         temperature: 0.2,
         max_tokens: 500,
         messages: [{
