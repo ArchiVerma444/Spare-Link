@@ -61,8 +61,8 @@
         <div class="footer-col"><span class="mono">Contact</span><ul>
           <li>${c.addressLines.map(esc).join('<br>')}</li>
           <li><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>
-          <li><a href="${esc(cfg.SOCIAL.github)}" target="_blank" rel="noopener">GitHub — archivermatag-tech</a></li>
-          <li><a href="${esc(cfg.SOCIAL.githubAlt)}" target="_blank" rel="noopener">GitHub — Archi114</a></li>
+          <li><a href="${esc(cfg.SOCIAL.github)}" target="_blank" rel="noopener">GitHub — ArchiVerma444</a></li>
+          <li><a href="${esc(cfg.SOCIAL.githubAlt)}" target="_blank" rel="noopener">GitHub — PalashPaliwal347</a></li>
         </ul></div>
         <div class="footer-map-wrap"><span class="mono">Find us</span>
           <div id="footer-map" class="footer-map"></div>
