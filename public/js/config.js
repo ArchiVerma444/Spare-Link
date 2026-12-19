@@ -7,6 +7,7 @@ window.LINK_CONFIG = {
 
   CONTACT: {
     email: 'archiverma.tag@gmail.com',
+    emailAlt: '26paliwalpp@rbunagpur.in',
     addressLines: ['Nagpur, Maharashtra, India'],
     mapLabel: 'Link · Nagpur',
     mapCenter: [21.1458, 79.0882], // Nagpur city centre
@@ -20,7 +21,7 @@ window.LINK_CONFIG = {
   // Real GitHub profiles, shown in the footer contact section on every page.
   SOCIAL: {
     github: 'https://github.com/archivermatag-tech',
-    githubAlt: 'https://github.com/Archi114',
+    githubAlt: 'https://github.com/PalashPaliwal347',
   },
 
   AREAS: ['Sadar', 'Dharampeth', 'Sitabuldi', 'Itwari', 'Kamptee Road'],
