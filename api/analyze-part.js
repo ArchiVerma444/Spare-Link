@@ -6,7 +6,6 @@ Look at the photo and respond ONLY with a JSON object, no markdown, no explanati
   "part_name": "specific part name, e.g. front brake lever",
   "vehicle": "most likely vehicle or machine it belongs to if recognisable, else empty string",
   "condition": "New | Used | Refurbished based on visible wear, else empty string",
-  "description": "one or two factual sentences about what is visible (wear, markings, brand text)",
   "search_terms": ["up to 5 short alternative search phrases for this part"]
 }
 Rules: never invent details you cannot see. If the photo does not show a part, set part_name to an empty string and explain in description.`;
@@ -35,8 +34,12 @@ module.exports = async (req, res) => {
       },
       body: JSON.stringify({
         model: process.env.GROQ_VISION_MODEL || 'qwen/qwen3.8-27b',
-        temperature: 0.2,
-        max_tokens: 500,
+        temperature: 0.7,
+        top_p: 0.8,
+        reasoning_effort: 'none',
+        reasoning_format: 'hidden',
+        max_completion_tokens: 400,
+        response_format: { type: 'json_object' },
         messages: [{
           role: 'user',
           content: [
@@ -46,7 +49,15 @@ module.exports = async (req, res) => {
         }],
       }),
     });
-    const payload = await response.json();
+    const payload = await response.json().catch(() => ({}));
+    if (response.status === 429) {
+      const retryAfter = Math.min(60, Math.max(1, Number(response.headers.get('retry-after')) || 10));
+      res.setHeader('Retry-After', String(retryAfter));
+      return send(res, 429, {
+        error: `Photo scan limit reached — try again in ${retryAfter}s.`,
+        retry_after: retryAfter,
+      });
+    }
     if (!response.ok) {
       return send(res, 502, { error: payload.error?.message || 'Analysis failed' });
     }
