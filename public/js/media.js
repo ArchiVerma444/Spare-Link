@@ -22,15 +22,47 @@
     });
   }
 
-  async function analyzeImage(dataUrl) {
-    const res = await fetch('/api/analyze-part', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ image: dataUrl }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Analysis failed');
-    return data;
+  const COOLDOWN_MS = 20000; // free tier allows ~3 photo scans per minute
+  let scanning = false;
+
+  function lastScan() {
+    try { return Number(localStorage.getItem('link_last_scan') || 0); } catch { return 0; }
+  }
+  function markScan() {
+    try { localStorage.setItem('link_last_scan', String(Date.now())); } catch {}
+  }
+
+  async function analyzeImage(dataUrl, onStatus) {
+    if (scanning) throw new Error('A photo is already being analysed — please wait.');
+    const waitLeft = Math.ceil((COOLDOWN_MS - (Date.now() - lastScan())) / 1000);
+    if (waitLeft > 0) {
+      throw new Error(`Free tier allows about 3 photo scans a minute — please wait ${waitLeft}s and try again.`);
+    }
+    scanning = true;
+    try {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const res = await fetch('/api/analyze-part', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ image: dataUrl }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          markScan();
+          return data;
+        }
+        if (res.status === 429 && attempt === 0) {
+          const wait = Math.min(30, Math.max(1, Number(data.retry_after) || 10));
+          if (onStatus) onStatus(`Limit reached — retrying in ${wait}s…`);
+          await new Promise((r) => setTimeout(r, wait * 1000));
+          continue;
+        }
+        if (res.status === 429) markScan();
+        throw new Error(data.error || 'Analysis failed');
+      }
+    } finally {
+      scanning = false;
+    }
   }
 
   async function transcribe(dataUrl) {
