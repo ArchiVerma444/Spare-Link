@@ -199,7 +199,7 @@
       document.getElementById('photoPreview').classList.add('show');
       box.classList.add('show');
       box.textContent='Identifying the part…';
-      var a=await LinkMedia.analyzeImage(dataUrl,function(msg){box.textContent=msg;});
+      var a=await LinkMedia.analyzeImage(dataUrl,function(msg){box.textContent=msg;note.textContent=msg;});
       if(!a.part_name){
         box.textContent=a.description||'Could not identify a part in this photo. Try a closer, sharper shot.';
         note.textContent='No part identified.';
