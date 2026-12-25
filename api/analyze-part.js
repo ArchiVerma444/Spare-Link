@@ -6,6 +6,7 @@ Look at the photo and respond ONLY with a JSON object, no markdown, no explanati
   "part_name": "specific part name, e.g. front brake lever",
   "vehicle": "most likely vehicle or machine it belongs to if recognisable, else empty string",
   "condition": "New | Used | Refurbished based on visible wear, else empty string",
+  "description": "one or two factual sentences about what is visible (wear, markings, brand text) and whether the part looks in good, used or damaged condition",
   "search_terms": ["up to 5 short alternative search phrases for this part"]
 }
 Rules: never invent details you cannot see. If the photo does not show a part, set part_name to an empty string and explain in description.`;
