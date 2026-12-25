@@ -229,7 +229,7 @@
       document.getElementById('photoPreview').classList.add('show');
       box.classList.add('show');
       box.textContent='Identifying the part…';
-      var a=await LinkMedia.analyzeImage(dataUrl);
+      var a=await LinkMedia.analyzeImage(dataUrl,function(msg){box.textContent=msg;});
       if(!a.part_name){
         box.textContent=a.description||'Could not identify a part. Fill the form manually or try a sharper photo.';
         return;
