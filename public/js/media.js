@@ -32,14 +32,21 @@
     try { localStorage.setItem('link_last_scan', String(Date.now())); } catch {}
   }
 
+  async function countdown(seconds, onStatus, label) {
+    for (let left = seconds; left > 0; left--) {
+      if (onStatus) onStatus(label + left + 's…');
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+  }
+
   async function analyzeImage(dataUrl, onStatus) {
     if (scanning) throw new Error('A photo is already being analysed — please wait.');
-    const waitLeft = Math.ceil((COOLDOWN_MS - (Date.now() - lastScan())) / 1000);
-    if (waitLeft > 0) {
-      throw new Error(`Free tier allows about 3 photo scans a minute — please wait ${waitLeft}s and try again.`);
-    }
     scanning = true;
     try {
+      const waitLeft = Math.ceil((COOLDOWN_MS - (Date.now() - lastScan())) / 1000);
+      if (waitLeft > 0) {
+        await countdown(waitLeft, onStatus, 'Cooling down — scanning again in ');
+      }
       for (let attempt = 0; attempt < 2; attempt++) {
         const res = await fetch('/api/analyze-part', {
           method: 'POST',
@@ -53,8 +60,8 @@
         }
         if (res.status === 429 && attempt === 0) {
           const wait = Math.min(30, Math.max(1, Number(data.retry_after) || 10));
-          if (onStatus) onStatus(`Limit reached — retrying in ${wait}s…`);
-          await new Promise((r) => setTimeout(r, wait * 1000));
+          await countdown(wait, onStatus, 'Limit reached — retrying in ');
+          if (onStatus) onStatus('Retrying now…');
           continue;
         }
         if (res.status === 429) markScan();
