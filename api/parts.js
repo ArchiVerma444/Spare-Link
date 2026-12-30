@@ -1,5 +1,5 @@
 const { admin, getUser } = require('./_lib/db');
-const { send, method, clean } = require('./_lib/http');
+const { send, method, clean, ip } = require('./_lib/http');
 
 const CONDITIONS = ['New', 'Used', 'Refurbished'];
 
@@ -39,7 +39,8 @@ module.exports = async (req, res) => {
     return;
   }
 
-  // POST — create a listing (signed-in users only)
+  // POST — create a listing (signed-in users only). Seller IP is stored so the
+  // private console can show who listed the part and where the request came from.
   const user = await getUser(req);
   if (!user) return send(res, 401, { error: 'Sign in to publish a listing' });
 
@@ -67,6 +68,7 @@ module.exports = async (req, res) => {
         user_id: user.id,
         part_name, vehicle, condition, price, area, contact, notes, photo_url,
         status: 'active',
+        seller_ip: ip(req),
       })
       .select()
       .single();
