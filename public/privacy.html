@@ -9,9 +9,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/themes.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b191b'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%235eff88'/%3E%3C/svg%3E">
+<script src="js/theme.js"></script>
 </head>
 <body data-page="privacy">
 
@@ -36,7 +38,7 @@
         <p>Sign-in is handled by Supabase Auth with Google. We receive your name, email address and provider. Passwords for those providers are never seen or stored by Link.</p>
 
         <h2>What we store</h2>
-        <p>Listings you publish (including the contact details you choose to show buyers), reservations you make, contact messages you send, newsletter subscriptions, and page-view events with IP address and browser user-agent used for site analytics visible only to the site owner.</p>
+        <p>Listings you publish (including the contact details you choose to show buyers), reservations you make, contact messages you send, and newsletter subscriptions. For site analytics, visible only to the site owner, we keep one visitor record per IP address with your visit count, last page, browser user-agent, and approximate city, region and country derived from that IP. For signed-in accounts we also keep when you were last active, the page you were on, and the same approximate location.</p>
 
         <h2>Photos and voice</h2>
         <p>Photos you upload for identification are resized in your browser, sent to our serverless function and forwarded to the analysis provider to identify the part. Voice recordings are sent the same way for transcription. They are used to answer your request, not to build a profile. Don’t upload images or audio containing people or documents you don’t want processed.</p>
