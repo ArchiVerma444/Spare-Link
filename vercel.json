@@ -7,13 +7,52 @@
   "proxy": {
     "entrypoint": "proxy.js"
   },
+  "rewrites": [
+    {
+      "source": "/api/dev/login",
+      "destination": "/api/dev?action=login"
+    },
+    {
+      "source": "/api/dev/logout",
+      "destination": "/api/dev?action=logout"
+    },
+    {
+      "source": "/api/dev/overview",
+      "destination": "/api/dev?action=overview"
+    },
+    {
+      "source": "/api/dev/theme",
+      "destination": "/api/dev?action=theme"
+    },
+    {
+      "source": "/api/dev/power",
+      "destination": "/api/dev?action=power"
+    },
+    {
+      "source": "/api/site",
+      "destination": "/api/event?action=site"
+    },
+    {
+      "source": "/api/presence",
+      "destination": "/api/event?action=presence"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
       ]
     }
   ]
