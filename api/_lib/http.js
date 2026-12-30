@@ -16,8 +16,11 @@ function method(req, res, allowed) {
 
 function ip(req) {
   const fwd = req.headers['x-forwarded-for'];
-  if (typeof fwd === 'string' && fwd.length) return fwd.split(',')[0].trim();
-  return req.socket?.remoteAddress || null;
+  let value = typeof fwd === 'string' && fwd.length ? fwd.split(',')[0].trim() : (req.socket?.remoteAddress || null);
+  if (!value) return null;
+  if (value.startsWith('::ffff:')) value = value.slice(7); // IPv4-mapped IPv6
+  if (value.startsWith('[') && value.includes(']')) value = value.slice(1, value.indexOf(']'));
+  return value;
 }
 
 function clean(value, max = 500) {
