@@ -8,7 +8,8 @@
     "hash-password": "node scripts/hash-password.cjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.47.0"
+    "@supabase/supabase-js": "^2.47.0",
+    "@vercel/functions": "^4.0.9"
   },
   "engines": {
     "node": ">=18"
