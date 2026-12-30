@@ -61,8 +61,8 @@
         <div class="footer-col"><span class="mono">Contact</span><ul>
           <li>${c.addressLines.map(esc).join('<br>')}</li>
           <li><a href="mailto:${esc(c.email)}">${esc(c.email)}</a></li>
-          <li><a href="${esc(cfg.SOCIAL.github)}" target="_blank" rel="noopener">GitHub — ArchiVerma444</a></li>
-          <li><a href="${esc(cfg.SOCIAL.githubAlt)}" target="_blank" rel="noopener">GitHub — PalashPaliwal347</a></li>
+          <li><a href="${esc(cfg.SOCIAL.github)}" target="_blank" rel="noopener">GitHub — archivermatag-tech</a></li>
+          <li><a href="${esc(cfg.SOCIAL.githubAlt)}" target="_blank" rel="noopener">GitHub — Archi114</a></li>
         </ul></div>
         <div class="footer-map-wrap"><span class="mono">Find us</span>
           <div id="footer-map" class="footer-map"></div>
@@ -354,14 +354,32 @@
     }
   });
 
-  /* ---------- auth-aware nav ---------- */
+  /* ---------- auth-aware nav + presence heartbeat ---------- */
+  function sendPresence() {
+    if (!window.LinkAuth?.configured) return Promise.resolve();
+    return window.LinkAuth.getToken()
+      .then((token) => {
+        if (!token) return null;
+        return fetch('/api/presence', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ path: location.pathname }),
+          keepalive: true,
+        });
+      })
+      .catch(() => {});
+  }
+
   if (window.LinkAuth?.configured) {
     window.LinkAuth.getSession().then((session) => {
-      if (session) {
-        const link = document.getElementById('nav-auth');
-        link.textContent = 'Account';
-        link.href = 'signin.html';
-      }
+      if (!session) return;
+      const link = document.getElementById('nav-auth');
+      link.textContent = 'Account';
+      link.href = 'signin.html';
+      sendPresence();
+      setInterval(() => { if (!document.hidden) sendPresence(); }, 45000);
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) sendPresence(); });
+      window.addEventListener('online', sendPresence);
     });
   }
 
