@@ -8,141 +8,349 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b191b'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%235eff88'/%3E%3C/svg%3E">
-<style>
-  main{min-height:100vh}
-  .console-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:36px}
-  .console-grid{display:grid;gap:20px}
-  .count-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:24px}
-  #loginWrap{max-width:400px;margin:0 auto}
-  @media (max-width:640px){.console-head{flex-direction:column;align-items:flex-start}}
-</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="css/console.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050708'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%235eff88'/%3E%3C/svg%3E">
 </head>
-<body data-page="console">
+<body class="console-body">
 
-<main>
-  <section class="section tight" id="loginWrap">
-    <span class="eyebrow">Private · password required</span>
-    <h1 class="h-2">Console</h1>
-    <p class="body-text" style="margin:14px 0 30px">This area is for the site owner only. The password is checked on the server against a scrypt hash — it is never stored in the page.</p>
-    <div class="panel">
-      <form class="form" id="loginForm">
-        <div class="field">
+<!-- Blackout veil: a full black screen with one small white crossed-eye icon. -->
+<div id="blackout" class="blackout" hidden role="dialog" aria-modal="true" aria-label="Console hidden">
+  <button type="button" class="blackout-eye" id="blackoutReveal" aria-label="Show console">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M2.5 12s3.6-6.5 9.5-6.5S21.5 12 21.5 12s-3.6 6.5-9.5 6.5S2.5 12 2.5 12Z"/>
+      <circle cx="12" cy="12" r="2.6"/>
+      <path d="m4.5 4.5 15 15"/>
+      <path d="m19.5 4.5-15 15"/>
+    </svg>
+  </button>
+</div>
+
+<div id="consoleRoot" class="console-root">
+
+  <!-- ============================== LOGIN ============================== -->
+  <section id="loginView" class="login-view" hidden>
+    <div class="login-side">
+      <div class="login-top">
+        <span class="brand">link<span>.</span></span>
+        <span class="chip-private">Owner access</span>
+      </div>
+
+      <div class="login-middle">
+        <span class="eyebrow">Private console</span>
+        <h1>Run the site<br>from here.</h1>
+        <p class="login-lead">Every visit, listing and Google account on Link — live. The password is checked on the server and never stored in this page.</p>
+
+        <form id="loginForm" class="login-form" autocomplete="off">
           <label for="password">Console password</label>
-          <input id="password" type="password" autocomplete="current-password" required>
-        </div>
-        <button class="btn btn-primary" type="submit" id="loginBtn">Unlock console</button>
-        <p class="form-note" id="loginNote">10 attempts per 10 minutes per IP. Session lasts 12 hours.</p>
-      </form>
+          <div class="pw-row">
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter password" required>
+            <button class="btn btn-primary" id="loginBtn" type="submit">Unlock</button>
+          </div>
+          <p class="form-note" id="loginNote">10 attempts per 10 minutes per IP. Session lasts 12 hours.</p>
+        </form>
+      </div>
+
+      <div class="login-foot">
+        <a href="/" class="quiet-link">← Public site</a>
+        <span>Unlisted · noindex</span>
+      </div>
+    </div>
+
+    <div class="login-map-wrap">
+      <div id="loginMap" class="login-map" aria-label="Login map"></div>
+      <div class="login-map-tag">
+        <span class="eyebrow">Login map</span>
+        <strong>Visitor &amp; account locations</strong>
+        <span>Live pins appear after you unlock the console.</span>
+      </div>
     </div>
   </section>
 
-  <section class="section tight" id="dashWrap" style="display:none">
-    <div class="container">
-      <div class="console-head">
+  <!-- ============================== DASHBOARD ============================== -->
+  <div id="dashView" class="dash" hidden>
+    <aside class="sidebar">
+      <div class="side-top">
+        <a class="brand" href="#overview">link<span>.</span></a>
+        <span class="side-sub">Console</span>
+      </div>
+
+      <nav class="side-nav" aria-label="Console sections">
+        <a href="#overview" class="nav-link active" data-nav="overview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          Overview
+        </a>
+        <a href="#login-map" class="nav-link" data-nav="login-map">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          Login map
+          <span class="nav-count" id="navMapCount">0</span>
+        </a>
+        <a href="#shelves" class="nav-link" data-nav="shelves">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8l9 5 9-5Z"/><path d="m3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+          Shelves
+          <span class="nav-count" id="navShelfCount">0</span>
+        </a>
+        <a href="#accounts" class="nav-link" data-nav="accounts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Accounts
+          <span class="nav-count" id="navAccountCount">0</span>
+        </a>
+        <a href="#visitors" class="nav-link" data-nav="visitors">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></svg>
+          Visitors
+          <span class="nav-count" id="navVisitorCount">0</span>
+        </a>
+        <a href="#inbox" class="nav-link" data-nav="inbox">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          Inbox
+          <span class="nav-count" id="navInboxCount">0</span>
+        </a>
+      </nav>
+
+      <div class="side-power" id="sidePower">
+        <span class="status-dot" aria-hidden="true"></span>
         <div>
-          <span class="eyebrow">Console · live database</span>
-          <h1 class="h-2">Overview</h1>
-        </div>
-        <div class="header-actions">
-          <button class="btn btn-ghost btn-small" id="refreshBtn">Refresh</button>
-          <button class="btn btn-ghost btn-small" id="logoutBtn">Lock console</button>
-          <a class="btn btn-primary btn-small" href="index.html">Back to site</a>
+          <strong id="siteStatus">Site live</strong>
+          <span class="sub" id="siteStatusSub">Public site online</span>
         </div>
       </div>
 
-      <div class="count-row">
-        <div class="stat"><div class="num" id="cParts">0</div><div class="label">Listings (all statuses)</div></div>
-        <div class="stat"><div class="num" id="cRes">0</div><div class="label">Reservations</div></div>
-        <div class="stat"><div class="num" id="cMsgs">0</div><div class="label">Contact messages</div></div>
-        <div class="stat"><div class="num" id="cSubs">0</div><div class="label">Newsletter subscribers</div></div>
-        <div class="stat"><div class="num" id="cEvents">0</div><div class="label">Recent page views</div></div>
+      <div class="side-foot">
+        <a href="/" target="_blank" rel="noopener" class="side-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          <span>View public site</span>
+        </a>
+        <button type="button" class="side-link" id="logoutBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <span>Lock console</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <span class="mono">Console / live database</span>
+          <h1>Overview</h1>
+        </div>
+
+        <div class="topbar-actions">
+          <span class="updated" id="updatedAt">—</span>
+
+          <button class="icon-btn" id="refreshBtn" type="button" aria-label="Refresh console data" title="Refresh">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/></svg>
+          </button>
+
+          <div class="theme-menu" id="themeMenu">
+            <button class="top-btn" id="themeBtn" type="button" aria-haspopup="menu" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.6-3.2 2 2 0 0 1 1.6-3.2H18a3 3 0 0 0 3-3 8.6 8.6 0 0 0-9-8.6Z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/></svg>
+              <span id="themeCurrent">Main</span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="theme-pop" id="themePop" role="menu" aria-label="Site theme" hidden>
+              <div class="theme-pop-head">
+                <strong>Site theme</strong>
+                <span>Changes the public site for every visitor, immediately and permanently.</span>
+              </div>
+              <div id="themeList"></div>
+            </div>
+          </div>
+
+          <button class="top-btn blackout-btn" id="blackoutBtn" type="button" title="Blackout mode — hide the console">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.6-6.5 9.5-6.5S21.5 12 21.5 12s-3.6 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.6"/><path d="m4.5 4.5 15 15"/><path d="m19.5 4.5-15 15"/></svg>
+            <span>Blackout</span>
+          </button>
+        </div>
+      </header>
+
+      <div id="offlineBanner" class="offline-banner" hidden>
+        <span class="status-dot" aria-hidden="true"></span>
+        <span><b>Public site is offline.</b> Every public page and API is answering 503. Use “Reboot site” below to bring it back.</span>
       </div>
 
-      <div class="console-grid">
-        <div class="panel table-wrap">
-          <span class="mono" style="color:var(--dim);display:block;margin-bottom:12px">Latest page views (real visitors)</span>
-          <table class="dev-table"><thead><tr><th>Time</th><th>Path</th><th>IP</th><th>Browser</th></tr></thead><tbody id="eventsBody"></tbody></table>
-        </div>
-        <div class="panel table-wrap">
-          <span class="mono" style="color:var(--dim);display:block;margin-bottom:12px">Listings</span>
-          <table class="dev-table"><thead><tr><th>Created</th><th>Part</th><th>Area</th><th>Price</th><th>Status</th><th>Contact</th></tr></thead><tbody id="partsBody"></tbody></table>
-        </div>
-        <div class="panel table-wrap">
-          <span class="mono" style="color:var(--dim);display:block;margin-bottom:12px">Reservations</span>
-          <table class="dev-table"><thead><tr><th>Time</th><th>Part</th><th>Status</th><th>User</th></tr></thead><tbody id="resBody"></tbody></table>
-        </div>
-        <div class="panel table-wrap">
-          <span class="mono" style="color:var(--dim);display:block;margin-bottom:12px">Contact messages</span>
-          <table class="dev-table"><thead><tr><th>Time</th><th>Name</th><th>Email</th><th>Topic</th><th>Message</th></tr></thead><tbody id="msgsBody"></tbody></table>
-        </div>
-      </div>
+      <main class="content">
+
+        <!-- OVERVIEW -->
+        <section id="overview" class="section-block">
+          <div class="power-card" id="powerCard">
+            <div class="power-copy">
+              <span class="eyebrow">Site power</span>
+              <h2 id="powerTitle">Site is live</h2>
+              <p id="powerText">Public pages and APIs are accepting requests.</p>
+            </div>
+            <div class="power-side">
+              <span class="power-state" id="powerState">LIVE</span>
+              <button class="btn btn-danger" id="powerBtn" type="button">Take site offline</button>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-card featured">
+              <div class="stat-label">Total visits</div>
+              <div class="stat-value" id="statVisits">—</div>
+              <div class="stat-sub" id="statVisitsSub">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Unique visitors</div>
+              <div class="stat-value" id="statUnique">—</div>
+              <div class="stat-sub" id="statUniqueSub">One row per IP</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">On the shelves</div>
+              <div class="stat-value" id="statShelf">—</div>
+              <div class="stat-sub" id="statShelfSub">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Accounts</div>
+              <div class="stat-value" id="statAccounts">—</div>
+              <div class="stat-sub" id="statAccountsSub">—</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Inbox</div>
+              <div class="stat-value" id="statInbox">—</div>
+              <div class="stat-sub" id="statInboxSub">—</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- LOGIN MAP -->
+        <section id="login-map" class="section-block">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Login map</span>
+              <h2>Where visitors and accounts sign in from</h2>
+              <p class="sub">Unique visitor IPs and signed-in Google accounts, plotted from real request data.</p>
+            </div>
+            <div class="legend" aria-label="Map legend">
+              <span class="leg-visitor"><i></i>Visitor IP <b id="legendVisitors">0</b></span>
+              <span class="leg-account"><i></i>Account <b id="legendAccounts">0</b></span>
+              <span class="leg-online"><i></i>Online account <b id="legendOnline">0</b></span>
+            </div>
+          </div>
+          <div class="map-card">
+            <div id="accessMap" class="access-map" aria-label="Login map"></div>
+            <div class="map-empty" id="mapEmpty" hidden>No located logins yet. Pins appear once visitors or signed-in accounts reach the site from a geolocatable IP.</div>
+          </div>
+          <p class="section-note" id="mapMeta">Waiting for live data…</p>
+        </section>
+
+        <!-- SHELVES -->
+        <section id="shelves" class="section-block">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Shelves</span>
+              <h2>What is on the shelves right now</h2>
+              <p class="sub">Current listings with the seller and buyer — account, location and IP for each side.</p>
+            </div>
+            <div class="tools">
+              <div class="seg" id="shelfFilters" role="group" aria-label="Filter listings">
+                <button class="seg-btn active" type="button" data-shelf-filter="current">Current</button>
+                <button class="seg-btn" type="button" data-shelf-filter="reserved">Reserved</button>
+                <button class="seg-btn" type="button" data-shelf-filter="all">All</button>
+              </div>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="c-table">
+                <thead><tr><th>Part</th><th>Status</th><th>Price</th><th>Seller</th><th>Buyer</th></tr></thead>
+                <tbody id="shelvesBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="section-note" id="shelvesMeta"></p>
+        </section>
+
+        <!-- ACCOUNTS -->
+        <section id="accounts" class="section-block">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Accounts</span>
+              <h2>Every Google account</h2>
+              <p class="sub">All Supabase Auth users with their Google avatar. Online means a signed-in heartbeat reached the site in the last 2 minutes.</p>
+            </div>
+            <div class="legend">
+              <span class="leg-online"><i></i><b id="accountsOnlineLegend">0</b>&nbsp;online now</span>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="c-table">
+                <thead><tr><th>Account</th><th>Status</th><th>Location</th><th>IP address</th><th>Last seen</th><th>Last page</th><th>Joined</th></tr></thead>
+                <tbody id="accountsBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="section-note" id="accountsMeta"></p>
+        </section>
+
+        <!-- VISITORS -->
+        <section id="visitors" class="section-block">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Visitors</span>
+              <h2>Unique visitors by IP</h2>
+              <p class="sub">One record per device IP. Repeat visits increment the same record — no extra row and no 100-row cap.</p>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="c-table">
+                <thead><tr><th>IP address</th><th>Location</th><th>Visits</th><th>Last seen</th><th>First seen</th><th>Last page</th><th>Browser</th></tr></thead>
+                <tbody id="visitorsBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="section-note" id="visitorsMeta"></p>
+        </section>
+
+        <!-- INBOX -->
+        <section id="inbox" class="section-block">
+          <div class="section-head">
+            <div>
+              <span class="eyebrow">Inbox</span>
+              <h2>Messages from the site</h2>
+              <p class="sub">Everything sent through the contact form, newest first.</p>
+            </div>
+          </div>
+          <div class="table-card">
+            <div class="table-scroll">
+              <table class="c-table compact">
+                <thead><tr><th>Time</th><th>Name</th><th>Email</th><th>Topic</th><th>Message</th></tr></thead>
+                <tbody id="messagesBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <p class="section-note" id="messagesMeta"></p>
+        </section>
+
+        <footer class="console-footer">
+          <span>Link console · live database</span>
+          <span>Private · noindex · nofollow</span>
+        </footer>
+      </main>
     </div>
-  </section>
-</main>
+  </div>
+</div>
 
-<script>
-(function(){
-  function esc(s){return String(s??'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  function dt(s){return s?new Date(s).toLocaleString():'—';}
-  function rows(tbody,list,cols,empty){
-    document.getElementById(tbody).innerHTML=list.length
-      ?list.map(function(item){return '<tr>'+cols.map(function(fn){return '<td>'+fn(item)+'</td>';}).join('')+'</tr>';}).join('')
-      :'<tr><td colspan="'+cols.length+'" style="text-align:center;color:var(--faint)">'+empty+'</td></tr>';
-  }
+<!-- Power confirmation -->
+<div class="modal" id="confirmModal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalText">
+  <div class="modal-card" id="modalCard">
+    <div class="modal-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v9"/><path d="M6.5 6.5a8 8 0 1 0 11 0"/></svg>
+    </div>
+    <h3 id="modalTitle">Take the site offline?</h3>
+    <p id="modalText"></p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel" type="button">Cancel</button>
+      <button class="btn btn-danger" id="modalConfirm" type="button">Take site offline</button>
+    </div>
+  </div>
+</div>
 
-  async function load(){
-    var res=await fetch('/api/dev/overview');
-    if(res.status===401){
-      document.getElementById('loginWrap').style.display='block';
-      document.getElementById('dashWrap').style.display='none';
-      return;
-    }
-    var d=await res.json();
-    if(!res.ok){document.getElementById('loginNote').textContent=d.error||'Error';return;}
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-    document.getElementById('loginWrap').style.display='none';
-    document.getElementById('dashWrap').style.display='block';
-
-    document.getElementById('cParts').textContent=d.parts.length;
-    document.getElementById('cRes').textContent=d.reservations.length;
-    document.getElementById('cMsgs').textContent=d.messages.length;
-    document.getElementById('cSubs').textContent=d.subscribers;
-    document.getElementById('cEvents').textContent=d.events.length;
-
-    rows('eventsBody',d.events,[function(e){return esc(dt(e.created_at));},function(e){return esc(e.path);},function(e){return esc(e.ip||'—');},function(e){return esc((e.user_agent||'—').slice(0,60));}],'No visits recorded yet.');
-    rows('partsBody',d.parts,[function(p){return esc(dt(p.created_at));},function(p){return esc(p.part_name);},function(p){return esc(p.area);},function(p){return '₹'+Number(p.price).toLocaleString('en-IN');},function(p){return esc(p.status);},function(p){return esc(p.contact);}],'No listings yet.');
-    rows('resBody',d.reservations,[function(r){return esc(dt(r.created_at));},function(r){return esc(r.parts?r.parts.part_name:r.part_id);},function(r){return esc(r.status);},function(r){return esc(r.user_id);}],'No reservations yet.');
-    rows('msgsBody',d.messages,[function(m){return esc(dt(m.created_at));},function(m){return esc(m.name);},function(m){return esc(m.email);},function(m){return esc(m.topic);},function(m){return esc(m.message);}],'No messages yet.');
-  }
-
-  document.getElementById('loginForm').addEventListener('submit',async function(e){
-    e.preventDefault();
-    var btn=document.getElementById('loginBtn');
-    btn.disabled=true;
-    try{
-      var res=await fetch('/api/dev/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:document.getElementById('password').value})});
-      var d=await res.json();
-      if(!res.ok){
-        document.getElementById('loginNote').textContent=d.error||'Login failed';
-        return;
-      }
-      document.getElementById('password').value='';
-      await load();
-    }finally{
-      btn.disabled=false;
-    }
-  });
-
-  document.getElementById('refreshBtn').addEventListener('click',load);
-  document.getElementById('logoutBtn').addEventListener('click',async function(){
-    await fetch('/api/dev/logout',{method:'POST'});
-    location.reload();
-  });
-
-  load();
-})();
-</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="js/console.js"></script>
 </body>
 </html>
