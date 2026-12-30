@@ -1,5 +1,5 @@
 const { admin, getUser } = require('./_lib/db');
-const { send, method, clean } = require('./_lib/http');
+const { send, method, clean, ip } = require('./_lib/http');
 
 module.exports = async (req, res) => {
   if (!method(req, res, ['GET', 'POST', 'DELETE'])) return;
@@ -27,9 +27,10 @@ module.exports = async (req, res) => {
     if (findError || !part) return send(res, 404, { error: 'Listing not found' });
     if (part.status !== 'active') return send(res, 409, { error: 'Already reserved by someone' });
 
+    // Buyer IP is stored so the private console can show who reserved the part.
     const { data, error } = await db
       .from('reservations')
-      .insert({ part_id, user_id: user.id, status: 'active' })
+      .insert({ part_id, user_id: user.id, status: 'active', buyer_ip: ip(req) })
       .select().single();
     if (error) {
       if (error.code === '23505') return send(res, 409, { error: 'You already reserved this part' });
