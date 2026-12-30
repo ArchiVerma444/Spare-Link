@@ -34,6 +34,18 @@
     },
 
     async signOut() {
+      // Tell the server first so the account shows as offline immediately.
+      try {
+        const token = await this.getToken();
+        if (token) {
+          await fetch('/api/presence', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+            body: JSON.stringify({ offline: true }),
+            keepalive: true,
+          });
+        }
+      } catch (_) { /* never block sign-out */ }
       if (client) await client.auth.signOut();
     },
   };
