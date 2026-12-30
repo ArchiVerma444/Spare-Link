@@ -1,0 +1,205 @@
+/* Link — global site themes. Loaded after css/styles.css on every public page.
+   The active theme is set on <html data-theme="…"> by js/theme.js. */
+
+:root{
+  --header-bg:rgba(11,25,27,.88);
+  --glow:rgba(94,255,136,.18);
+  --accent-wash:rgba(94,255,136,.05);
+  --map-attrib:rgba(5,12,13,.75);
+}
+
+/* Replace the few hard-coded colours in styles.css with theme-aware ones. */
+.site-header{background:var(--header-bg)}
+.form-msg{background:var(--accent-wash)}
+.map-dot{box-shadow:0 0 0 4px var(--glow)}
+.maplibregl-ctrl-attrib{background:var(--map-attrib)}
+.leaflet-control-attribution{background:var(--map-attrib)!important}
+
+/* ---------------------------------------------------------------------------
+   MAIN — the original deep-green theme. No overrides needed.
+   --------------------------------------------------------------------------- */
+
+/* ---------------------------------------------------------------------------
+   PAPER — warm light surface, ink text, forest accent.
+   --------------------------------------------------------------------------- */
+html[data-theme="paper"]{
+  --bg:#f1ede2;
+  --bg-deep:#e8e2d3;
+  --bg-deepest:#dfd8c7;
+  --panel:#f8f5ec;
+  --panel-2:#efeadd;
+  --line:#d9d1bf;
+  --line-strong:#c5baa2;
+  --line-soft:#a99d84;
+  --ink:#1b231f;
+  --muted:#46524b;
+  --dim:#606d65;
+  --faint:#7b857d;
+  --accent:#147a3d;
+  --accent-soft:#0d5f2e;
+  --accent-ink:#f8f5ec;
+  --header-bg:rgba(241,237,226,.9);
+  --glow:rgba(20,122,61,.16);
+  --accent-wash:rgba(20,122,61,.06);
+  --map-attrib:rgba(248,245,236,.86);
+}
+html[data-theme="paper"] .status-pill.reserved{color:#8a5a00;border-color:#b98200}
+html[data-theme="paper"] #circuit{opacity:.34;filter:brightness(.55) saturate(1.9) hue-rotate(50deg)}
+html[data-theme="paper"] .maplibregl-canvas{
+  filter:invert(1) hue-rotate(180deg) brightness(1.02) contrast(.88) saturate(.65);
+}
+html[data-theme="paper"] .leaflet-tile-pane{
+  filter:invert(1) hue-rotate(180deg) brightness(1.02) contrast(.88) saturate(.65);
+}
+html[data-theme="paper"] .tiles-light-source .leaflet-tile-pane{filter:none}
+html[data-theme="paper"] .maplibregl-ctrl-group button .maplibregl-ctrl-icon,
+html[data-theme="paper"] .maplibregl-ctrl-fullscreen .maplibregl-ctrl-icon,
+html[data-theme="paper"] .maplibregl-ctrl-shrink .maplibregl-ctrl-icon,
+html[data-theme="paper"] .maplibregl-ctrl-attrib-button{filter:none}
+html[data-theme="paper"] .maplibregl-ctrl-attrib{color:var(--dim)}
+html[data-theme="paper"] .maplibregl-ctrl-attrib a{color:var(--dim)}
+html[data-theme="paper"] .page-loader{background:var(--bg-deepest)}
+
+/* ---------------------------------------------------------------------------
+   MATTE — flat charcoal clay, quiet sage accent, no blur or gloss.
+   --------------------------------------------------------------------------- */
+html[data-theme="matte"]{
+  --bg:#171a18;
+  --bg-deep:#121514;
+  --bg-deepest:#0d100f;
+  --panel:#1d211f;
+  --panel-2:#232826;
+  --line:#252b28;
+  --line-strong:#323934;
+  --line-soft:#444d47;
+  --ink:#e9ebe6;
+  --muted:#a9b1a8;
+  --dim:#7d887f;
+  --faint:#69736b;
+  --accent:#b7d6a4;
+  --accent-soft:#d3e8c5;
+  --accent-ink:#101510;
+  --header-bg:rgba(23,26,24,.94);
+  --glow:rgba(183,214,164,.15);
+  --accent-wash:rgba(183,214,164,.06);
+  --map-attrib:rgba(13,16,15,.82);
+}
+html[data-theme="matte"] .site-header{backdrop-filter:none}
+html[data-theme="matte"] .card:hover{background:var(--panel)}
+html[data-theme="matte"] .btn-primary{box-shadow:none}
+
+/* ---------------------------------------------------------------------------
+   GLASS — frosted navy panels over a soft aurora, ice accent.
+   --------------------------------------------------------------------------- */
+html[data-theme="glass"]{
+  --bg:#07121c;
+  --bg-deep:#081622;
+  --bg-deepest:#050d15;
+  --panel:rgba(18,36,52,.58);
+  --panel-2:rgba(25,48,68,.72);
+  --line:rgba(140,200,255,.13);
+  --line-strong:rgba(140,200,255,.21);
+  --line-soft:rgba(160,215,255,.34);
+  --ink:#edf6ff;
+  --muted:#a7bfd4;
+  --dim:#7696b0;
+  --faint:#617f98;
+  --accent:#7fe3ff;
+  --accent-soft:#b5efff;
+  --accent-ink:#04121c;
+  --header-bg:rgba(7,18,28,.58);
+  --glow:rgba(127,227,255,.2);
+  --accent-wash:rgba(127,227,255,.07);
+  --map-attrib:rgba(5,13,21,.72);
+}
+html[data-theme="glass"] body{
+  background:
+    radial-gradient(1100px 700px at 10% -10%, rgba(56,189,248,.20), transparent 60%),
+    radial-gradient(900px 620px at 92% 6%, rgba(99,102,241,.18), transparent 62%),
+    radial-gradient(900px 700px at 50% 110%, rgba(45,212,191,.13), transparent 60%),
+    #07121c;
+  background-attachment:fixed;
+}
+html[data-theme="glass"] .section.deep{background:rgba(6,18,28,.34)}
+html[data-theme="glass"] .section.deepest{background:rgba(4,12,20,.46)}
+html[data-theme="glass"] .topstrip{background:rgba(5,14,22,.55);backdrop-filter:blur(16px)}
+html[data-theme="glass"] .site-header{backdrop-filter:blur(22px) saturate(160%)}
+html[data-theme="glass"] .card,
+html[data-theme="glass"] .panel,
+html[data-theme="glass"] .result,
+html[data-theme="glass"] .stat,
+html[data-theme="glass"] .auth-btn,
+html[data-theme="glass"] .analysis-box{
+  backdrop-filter:blur(18px) saturate(150%);
+  -webkit-backdrop-filter:blur(18px) saturate(150%);
+}
+html[data-theme="glass"] .footer{
+  background:rgba(4,12,20,.55);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+html[data-theme="glass"] .field input,
+html[data-theme="glass"] .field select,
+html[data-theme="glass"] .field textarea,
+html[data-theme="glass"] .newsletter input{background:rgba(5,16,26,.55)}
+html[data-theme="glass"] .page-loader{background:rgba(5,13,21,.96);backdrop-filter:blur(10px)}
+
+/* ---------------------------------------------------------------------------
+   OLED — true black surfaces, high contrast, minimal glow.
+   --------------------------------------------------------------------------- */
+html[data-theme="oled"]{
+  --bg:#000000;
+  --bg-deep:#000000;
+  --bg-deepest:#000000;
+  --panel:#050505;
+  --panel-2:#0b0b0b;
+  --line:#131313;
+  --line-strong:#232323;
+  --line-soft:#383838;
+  --ink:#f4f6f4;
+  --muted:#a4aaa5;
+  --dim:#7b827c;
+  --faint:#5c635d;
+  --accent:#5eff88;
+  --accent-soft:#a8ffc2;
+  --accent-ink:#000000;
+  --header-bg:rgba(0,0,0,.9);
+  --glow:rgba(94,255,136,.16);
+  --accent-wash:rgba(94,255,136,.05);
+  --map-attrib:rgba(0,0,0,.82);
+}
+html[data-theme="oled"] .maplibregl-canvas{filter:brightness(.78) contrast(1.08)}
+html[data-theme="oled"] .leaflet-tile-pane{filter:brightness(.78) contrast(1.08)}
+html[data-theme="oled"] .tiles-light-source .leaflet-tile-pane{
+  filter:invert(1) hue-rotate(180deg) brightness(.75) contrast(.9) grayscale(.12) sepia(.08);
+}
+html[data-theme="oled"] .page-loader{background:#000}
+html[data-theme="oled"] .maplibregl-popup-content,
+html[data-theme="oled"] .leaflet-popup-content-wrapper{background:#080808}
+
+/* ---------------------------------------------------------------------------
+   EMBER — aubergine night surfaces, warm amber accent.
+   --------------------------------------------------------------------------- */
+html[data-theme="ember"]{
+  --bg:#15101a;
+  --bg-deep:#100c14;
+  --bg-deepest:#0b080e;
+  --panel:#1c1522;
+  --panel-2:#241b2c;
+  --line:#251c2d;
+  --line-strong:#34273f;
+  --line-soft:#4a3859;
+  --ink:#f2ecf5;
+  --muted:#b9acc2;
+  --dim:#8a7b95;
+  --faint:#6f6279;
+  --accent:#ffb86b;
+  --accent-soft:#ffd3a1;
+  --accent-ink:#1a1006;
+  --header-bg:rgba(21,16,26,.9);
+  --glow:rgba(255,184,107,.18);
+  --accent-wash:rgba(255,184,107,.06);
+  --map-attrib:rgba(11,8,14,.82);
+}
+html[data-theme="ember"] .hero .accent,
+html[data-theme="ember"] .stat .num{color:var(--accent)}
